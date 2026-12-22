@@ -1,0 +1,27 @@
+[package]
+name = "luxigui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Green Sea Turtle (luxigui) — PostgreSQL 19 pure-Rust inventory optimization, multi-warehouse rebalancing & capacitated delivery routing (VRP) extension"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[[bin]]
+name = "pgrx_embed_luxigui"
+path = "./src/bin/pgrx_embed.rs"
+
+[features]
+default = ["pg19"]
+pg19 = ["pgrx/pg19", "pgrx-tests/pg19"]
+pg_test = []
+
+[dependencies]
+luxigui-core = { path = "../luxigui-core" }
+pgrx = "=0.19.5"
+serde = "1"
+serde_json = "1"
+
+[dev-dependencies]
+pgrx-tests = "=0.19.5"

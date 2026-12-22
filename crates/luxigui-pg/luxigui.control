@@ -1,0 +1,6 @@
+comment = 'Green Sea Turtle (luxigui) — Pure-Rust Inventory Optimization, ABC/XYZ, Multi-Warehouse Rebalancing & Capacitated Delivery Routing (VRP) for PostgreSQL 19'
+default_version = '@CARGO_VERSION@'
+module_pathname = '$libdir/luxigui'
+relocatable = false
+superuser = true
+trusted = false

@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+
+jobs:
+  test-core-and-cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Test luxigui-core and luxigui-cli
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: cargo test -p luxigui-core -p luxigui-cli
+      - name: Build release CLI and smoke test
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: |
+          cargo build --release -p luxigui-cli
+          ./target/release/luxigui version
+          ./target/release/luxigui safety-stock --demand-mean 100 --demand-std 20 --lead-time-days 4 --lead-time-std 0.5 --service-level 0.95
+          ./target/release/luxigui vrp-clarke-wright --depot '{"id":"TXG-DC","lat":24.1477,"lon":120.6736}' --stops '[{"id":"TPE","lat":25.0330,"lon":121.5654,"weight_kg":800},{"id":"KHH","lat":22.6273,"lon":120.3014,"weight_kg":1000}]' --vehicle-capacity 2000 --max-route-km 600

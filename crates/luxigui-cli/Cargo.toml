@@ -1,0 +1,16 @@
+[package]
+name = "luxigui-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Green Sea Turtle (luxigui) — standalone CLI for inventory optimization, ABC/XYZ, multi-warehouse rebalancing, Clarke-Wright CVRP routing, and supply-chain risk"
+
+[[bin]]
+name = "luxigui"
+path = "src/main.rs"
+
+[dependencies]
+luxigui-core = { path = "../luxigui-core" }
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

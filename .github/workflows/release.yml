@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install PostgreSQL 19 dev packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl ca-certificates gnupg lsb-release libclang-dev pkg-config
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc --fail https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install -y postgresql-19 postgresql-server-dev-19
+
+      - name: Install cargo-pgrx 0.19.5
+        run: |
+          cargo install --locked cargo-pgrx --version 0.19.5
+          cargo pgrx init --pg19=/usr/lib/postgresql/19/bin/pg_config
+
+      - name: Build CLI and PG 19 extension
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          cargo test -p luxigui-core -p luxigui-cli
+          cargo build --release -p luxigui-cli
+          cd crates/luxigui-pg
+          cargo pgrx package --pg-config /usr/lib/postgresql/19/bin/pg_config --out-dir ../../dist/pg19
+          cd ../..
+
+          mkdir -p release-assets
+          tar -czf "release-assets/luxigui-${TAG}-cli-linux-x86_64.tar.gz" -C target/release luxigui
+          tar -czf "release-assets/luxigui-${TAG}-pg19-linux-x86_64.tar.gz" -C dist/pg19 .
+
+          cd release-assets
+          sha256sum "luxigui-${TAG}-cli-linux-x86_64.tar.gz" > "luxigui-${TAG}-cli-linux-x86_64.tar.gz.sha256"
+          sha256sum "luxigui-${TAG}-pg19-linux-x86_64.tar.gz" > "luxigui-${TAG}-pg19-linux-x86_64.tar.gz.sha256"
+          ls -lh
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-assets/*.tar.gz
+            release-assets/*.sha256
