@@ -20,7 +20,7 @@ use std::process::ExitCode;
 #[derive(Parser)]
 #[command(
     name = "luxigui",
-    version = "0.1.0",
+    version = env!("CARGO_PKG_VERSION"),
     about = "Green Sea Turtle (luxigui) — Pure-Rust Inventory Optimization, Rebalancing & VRP CLI"
 )]
 struct Cli {

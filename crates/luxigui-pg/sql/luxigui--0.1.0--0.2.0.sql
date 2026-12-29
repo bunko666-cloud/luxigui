@@ -1,0 +1,3 @@
+-- luxigui 0.1.0 -> 0.2.0
+-- No SQL object changes. The shared library now rejects unknown keys in JSON
+-- arguments (SQLSTATE 22023) instead of silently ignoring them.

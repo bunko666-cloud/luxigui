@@ -21,7 +21,7 @@ BEGIN
   END IF;
 
   -- 2. Functional checks across all 5 modules (15 functions)
-  IF lxg_version() <> 'luxigui 0.1.0' THEN
+  IF lxg_version() <> 'luxigui 0.2.0' THEN
     RAISE EXCEPTION 'version mismatch: %', lxg_version();
   END IF;
 
@@ -147,4 +147,18 @@ BEGIN
   END;
 
   RAISE NOTICE 'ALL_15_FUNCTIONS_PURITY_AND_22023_CHECKS_PASSED';
+END $$;
+
+-- 0.2.0: JSON 輸入的未知鍵要報錯（SQLSTATE 22023），訊息指出鍵名
+DO $$
+DECLARE msg text;
+BEGIN
+  BEGIN
+    PERFORM lxg_rop_policy('{"sku":"EV-PACK","policy_type":"sQ","on_hand":350,"on_order":100,"allocated":50,"demand_mean":100,"demand_std":20,"lead_time_days":4,"lead_time_std":0.5,"service_level":0.95,"order_qty":500,"lot_mutiple":50}'::jsonb);
+    RAISE EXCEPTION 'unknown key lot_mutiple was accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN
+    GET STACKED DIAGNOSTICS msg = MESSAGE_TEXT;
+    IF position('lot_mutiple' IN msg) = 0 THEN RAISE EXCEPTION 'message does not name the key: %', msg; END IF;
+  END;
+  RAISE NOTICE 'UNKNOWN_JSON_KEY_CHECK_PASSED';
 END $$;

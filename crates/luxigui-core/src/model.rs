@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 // ── Module 1: Safety Stock, ROP, EOQ & Service-Level Policy ──
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct SafetyStockResult {
     pub service_level: Fixed,
     pub z_score: Fixed,
@@ -17,6 +18,7 @@ pub struct SafetyStockResult {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct EoqResult {
     pub annual_demand: Fixed,
     pub ordering_cost: Fixed,
@@ -34,6 +36,7 @@ pub struct EoqResult {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct RopPolicyInput {
     pub sku: String,
     #[serde(default = "default_policy_type")]
@@ -64,6 +67,7 @@ fn default_policy_type() -> String {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct RopPolicyResult {
     pub sku: String,
     pub policy_type: String,
@@ -81,6 +85,7 @@ pub struct RopPolicyResult {
 // ── Module 2: ABC / XYZ Classification & Inventory Aging / Turnover ──
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct AbcXyzItemInput {
     pub sku: String,
     #[serde(default)]
@@ -94,6 +99,7 @@ pub struct AbcXyzItemInput {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct AbcXyzItemResult {
     pub sku: String,
     pub annual_value: Fixed,
@@ -107,6 +113,7 @@ pub struct AbcXyzItemResult {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct AbcXyzCellSummary {
     pub count: usize,
     pub total_value: Fixed,
@@ -114,6 +121,7 @@ pub struct AbcXyzCellSummary {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct AbcXyzResult {
     pub total_skus: usize,
     pub total_annual_value: Fixed,
@@ -122,6 +130,7 @@ pub struct AbcXyzResult {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct InventoryLotInput {
     pub lot_id: String,
     pub sku: String,
@@ -133,6 +142,7 @@ pub struct InventoryLotInput {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct AgingBucketResult {
     pub bucket: String,
     pub lot_count: usize,
@@ -142,6 +152,7 @@ pub struct AgingBucketResult {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct LotAgingDetail {
     pub lot_id: String,
     pub sku: String,
@@ -154,6 +165,7 @@ pub struct LotAgingDetail {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct InventoryAgingResult {
     pub as_of_date: String,
     pub total_lots: usize,
@@ -169,6 +181,7 @@ pub struct InventoryAgingResult {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct TurnoverMetricsResult {
     pub cogs: Fixed,
     pub avg_inventory: Fixed,
@@ -184,6 +197,7 @@ pub struct TurnoverMetricsResult {
 // ── Module 3: Multi-Warehouse Rebalancing & Shortage Allocation ──
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct WarehouseStateInput {
     pub warehouse_id: String,
     pub on_hand: Fixed,
@@ -192,6 +206,7 @@ pub struct WarehouseStateInput {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct TransferCostInput {
     pub from_wh: String,
     pub to_wh: String,
@@ -201,6 +216,7 @@ pub struct TransferCostInput {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct TransferLeg {
     pub from_wh: String,
     pub to_wh: String,
@@ -210,6 +226,7 @@ pub struct TransferLeg {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct WarehousePostState {
     pub warehouse_id: String,
     pub pre_on_hand: Fixed,
@@ -221,6 +238,7 @@ pub struct WarehousePostState {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct RebalanceResult {
     pub transfers: Vec<TransferLeg>,
     pub warehouses: Vec<WarehousePostState>,
@@ -236,6 +254,7 @@ pub struct RebalanceResult {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct ShortageOrderInput {
     pub order_id: String,
     pub requested_qty: Fixed,
@@ -250,6 +269,7 @@ fn default_priority() -> i32 {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct OrderAllocationResult {
     pub order_id: String,
     pub requested_qty: Fixed,
@@ -259,6 +279,7 @@ pub struct OrderAllocationResult {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct ShortageAllocResult {
     pub rule: String,
     pub available_qty: Fixed,
@@ -273,6 +294,7 @@ pub struct ShortageAllocResult {
 // ── Module 4: Capacitated Vehicle Routing (CVRP) & Delivery Planning ──
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct GeoPoint {
     #[serde(default = "default_depot_id")]
     pub id: String,
@@ -285,6 +307,7 @@ fn default_depot_id() -> String {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct DeliveryStop {
     pub id: String,
     pub lat: Fixed,
@@ -293,6 +316,7 @@ pub struct DeliveryStop {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct VrpRouteResult {
     pub route_id: usize,
     pub stop_ids: Vec<String>,
@@ -304,6 +328,7 @@ pub struct VrpRouteResult {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct VrpResult {
     pub depot_id: String,
     pub vehicle_capacity_kg: Fixed,
@@ -321,12 +346,14 @@ pub struct VrpResult {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct RouteEtaInput {
     pub depot: GeoPoint,
     pub stops: Vec<GeoPoint>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct RouteEtaStop {
     pub sequence: usize,
     pub stop_id: String,
@@ -338,6 +365,7 @@ pub struct RouteEtaStop {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct RouteEtaResult {
     pub depot_id: String,
     pub stops_count: usize,
@@ -352,6 +380,7 @@ pub struct RouteEtaResult {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct PackItemInput {
     pub id: String,
     pub weight_kg: Fixed,
@@ -365,6 +394,7 @@ fn default_qty_one() -> usize {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct PackedBinResult {
     pub bin_id: usize,
     pub item_ids: Vec<String>,
@@ -376,6 +406,7 @@ pub struct PackedBinResult {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct BinPackResult {
     pub max_weight_kg: Fixed,
     pub max_volume_l: Fixed,
@@ -391,6 +422,7 @@ pub struct BinPackResult {
 // ── Module 5: Supply-Chain Stress Test ──
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct BullwhipResult {
     pub periods: usize,
     pub demand_mean: Fixed,
@@ -407,6 +439,7 @@ pub struct BullwhipResult {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct SupplierInput {
     pub supplier_id: String,
     pub spend: Fixed,
@@ -419,6 +452,7 @@ pub struct SupplierInput {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct SupplierShareDetail {
     pub supplier_id: String,
     pub spend: Fixed,
@@ -429,6 +463,7 @@ pub struct SupplierShareDetail {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct SupplyRiskResult {
     pub supplier_count: usize,
     pub total_spend: Fixed,

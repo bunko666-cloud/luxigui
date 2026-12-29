@@ -7,7 +7,7 @@ pub mod rebalance;
 pub mod routing;
 pub mod stress;
 
-pub const VERSION: &str = "luxigui 0.1.0";
+pub const VERSION: &str = concat!("luxigui ", env!("CARGO_PKG_VERSION"));
 
 #[cfg(test)]
 mod tests {

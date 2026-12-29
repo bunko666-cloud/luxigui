@@ -2,7 +2,7 @@
   <img src="assets/luxigui-logo.png" alt="綠蠵龜 luxigui logo" width="160" />
 </p>
 
-<h1 align="center">綠蠵龜 luxigui v0.1.0</h1>
+<h1 align="center">綠蠵龜 luxigui v0.2.0</h1>
 
 <p align="center">
   <strong>台灣野生動物 PostgreSQL 19 純 Rust 擴充家族 #25</strong><br/>
@@ -65,6 +65,16 @@ cargo build --release -p luxigui-cli
 cd crates/luxigui-pg
 cargo pgrx package --pg-config /usr/lib/postgresql/19/bin/pg_config --out-dir ../../dist/pg19
 ```
+
+## 0.2.0：JSON 的未知鍵會報錯
+
+0.1.0 會默默忽略 JSON 裡不認得的鍵，拼錯的選填鍵（例如把 `lot_multiple` 寫成 `lot_mutiple`）會直接用預設值計算。0.2.0 起，所有 JSON 參數裡的物件只要出現不認得的鍵，就以 SQLSTATE `22023` 報錯，訊息會指出鍵名和可用的鍵：
+
+```text
+ERROR:  lxg_rop_policy: invalid sku_payload JSON: unknown field `lot_mutiple`, expected one of ...
+```
+
+升級：`ALTER EXTENSION luxigui UPDATE TO '0.2.0';`（沒有 SQL 物件變更，只換共用函式庫）。升級前請確認既有呼叫沒有多餘或拼錯的鍵。CLI 讀取 JSON 時也採用相同規則。
 
 ## 授權
 
